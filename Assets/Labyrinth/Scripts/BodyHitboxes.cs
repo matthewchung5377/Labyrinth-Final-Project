@@ -57,7 +57,7 @@ namespace Labyrinth
             if (available && requireTrackedControllers)
             {
                 var device = InputDevices.GetDeviceAtXRNode(node);
-                available = device.TryGetFeatureValue(CommonUsages.isTracked, out bool isTracked) && isTracked;
+                available = QuestControllerInput.Tracked(device, node == XRNode.LeftHand ? 0 : 1);
             }
             if (available)
             {

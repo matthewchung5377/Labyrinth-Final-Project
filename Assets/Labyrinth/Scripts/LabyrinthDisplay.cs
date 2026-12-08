@@ -26,6 +26,7 @@ namespace Labyrinth
         RectTransform menu, hud;
         Image accent, primary, restart, hudBackground, crosshair;
         readonly Image[] aimDots = new Image[2];
+        readonly LineRenderer[] pointerRays = new LineRenderer[2];
         readonly Action[] aimed = new Action[2];
         Text eyebrow, title, summary, instructions, primaryLabel, prompt, lives, time;
         Material worldUI;
@@ -121,9 +122,8 @@ namespace Labyrinth
         public void PlaceMenu(bool force)
         {
             var root = (RectTransform)canvas.transform;
-            var toMenu = root.position - head.position;
-            if (!force && Mathf.Abs(toMenu.magnitude - distance) < 0.24f &&
-                Vector3.Angle(head.forward, toMenu) < 42f) return;
+            // Keep the panel fixed in the room while aiming; do not chase head movement.
+            if (!force) return;
 
             var euler = head.eulerAngles;
             var rotation = Quaternion.Euler(Mathf.Clamp(Mathf.DeltaAngle(0, euler.x), -55, 55), euler.y, 0);
@@ -145,13 +145,39 @@ namespace Labyrinth
             var dot = aimDots[hand];
             dot.gameObject.SetActive(false);
             aimed[hand] = Action.None;
+            if (pointerRays[hand]) pointerRays[hand].enabled = false;
             if (!controller || !controller.gameObject.activeInHierarchy ||
-                !device.TryGetFeatureValue(CommonUsages.isTracked, out bool tracked) || !tracked) return Action.None;
+                !QuestControllerInput.Tracked(device, hand)) return Action.None;
+
+            // Show the pointing direction even when the controller misses the menu.
+            if (!pointerRays[hand] && worldUI)
+            {
+                var pointer = new GameObject(hand == 0 ? "Left menu pointer" : "Right menu pointer");
+                pointer.transform.SetParent(transform, false);
+                var line = pointer.AddComponent<LineRenderer>();
+                line.sharedMaterial = worldUI;
+                line.useWorldSpace = true;
+                line.positionCount = 2;
+                line.startWidth = 0.004f;
+                line.endWidth = 0.002f;
+                line.startColor = line.endColor = hand == 0 ? Teal : Gold;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.receiveShadows = false;
+                pointerRays[hand] = line;
+            }
+            var pointerRay = pointerRays[hand];
+            if (pointerRay)
+            {
+                pointerRay.enabled = true;
+                pointerRay.SetPosition(0, controller.position);
+                pointerRay.SetPosition(1, controller.position + controller.forward * 1.5f);
+            }
 
             var ray = new Ray(controller.position, controller.forward);
             var plane = new Plane(-menu.forward, menu.position);
             if (!plane.Raycast(ray, out float reach) || reach > 3f) return Action.None;
             var point = ray.GetPoint(reach);
+            if (pointerRay) pointerRay.SetPosition(1, point);
             var local = menu.InverseTransformPoint(point);
             if (!menu.rect.Contains(local)) return Action.None;
 
@@ -192,8 +218,13 @@ namespace Labyrinth
             else
             {
                 if (vr)
+                {
+                    bool leftTracked = QuestControllerInput.Tracked(InputDevices.GetDeviceAtXRNode(XRNode.LeftHand), 0);
+                    bool rightTracked = QuestControllerInput.Tracked(InputDevices.GetDeviceAtXRNode(XRNode.RightHand), 1);
                     prompt.text = Time.unscaledTime < trackingPromptUntil
-                        ? "Wait for headset tracking to resume" : "Aim and press either trigger";
+                        ? "Wait for headset tracking to resume"
+                        : $"L: {(leftTracked ? "tracked" : "not tracked")}   R: {(rightTracked ? "tracked" : "not tracked")}   Aim + trigger";
+                }
                 primary.color = IsAimed(Action.Primary) ? Ink : accent.color;
                 restart.color = IsAimed(Action.Restart) ? new Color32(65, 73, 73, 255) : Inset;
             }
@@ -202,6 +233,8 @@ namespace Labyrinth
 
         void SetState()
         {
+            foreach (var pointer in pointerRays)
+                if (pointer) pointer.enabled = false;
             menu.gameObject.SetActive(!game.IsPlaying);
             hud.gameObject.SetActive(game.IsPlaying);
             if (crosshair) crosshair.gameObject.SetActive(game.IsPlaying);

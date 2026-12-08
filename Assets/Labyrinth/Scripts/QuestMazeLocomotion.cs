@@ -47,9 +47,9 @@ namespace Labyrinth
         {
             var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
             var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-            left.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis, out var move);
-            right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis, out var turn);
-            if (Mathf.Abs(turn.x) <= turnReleaseThreshold) turnReady = right.isValid;
+            var move = QuestControllerInput.Stick(left, 0);
+            var turn = QuestControllerInput.Stick(right, 1);
+            if (Mathf.Abs(turn.x) <= turnReleaseThreshold) turnReady = QuestControllerInput.Tracked(right, 1);
             else if (turnReady && Mathf.Abs(turn.x) >= 0.7f)
             {
                 Turn(Mathf.Sign(turn.x) * snapDegrees);

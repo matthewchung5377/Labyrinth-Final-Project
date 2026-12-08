@@ -18,6 +18,7 @@ namespace Labyrinth
         bool leftTriggerHeld, rightTriggerHeld, pauseHeld;
         bool placeMenu = true;
         float desktopPitch;
+        bool ownsControllerPoses;
 
         void Start()
         {
@@ -28,6 +29,24 @@ namespace Labyrinth
                 return;
             }
             vr = QuestMazeLocomotion.UsesHeadset;
+            if (vr)
+            {
+                var rig = head.GetComponentInParent<OVRCameraRig>();
+                if (rig && rig.trackingSpace)
+                {
+                    leftController = new GameObject("Maze Left Controller Pose").transform;
+                    rightController = new GameObject("Maze Right Controller Pose").transform;
+                    leftController.SetParent(rig.trackingSpace, false);
+                    rightController.SetParent(rig.trackingSpace, false);
+                    ownsControllerPoses = true;
+                    var hitboxes = game.GetComponent<BodyHitboxes>();
+                    if (hitboxes)
+                    {
+                        hitboxes.leftHand = leftController;
+                        hitboxes.rightHand = rightController;
+                    }
+                }
+            }
             if (!vr)
             {
                 var cameraRig = head.GetComponentInParent<OVRCameraRig>();
@@ -90,12 +109,19 @@ namespace Labyrinth
         {
             var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
             var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-            bool pause = left.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton, out var x) && x;
+            if (ownsControllerPoses)
+            {
+                QuestControllerInput.UpdatePose(leftController, left, 0);
+                QuestControllerInput.UpdatePose(rightController, right, 1);
+            }
+            bool pause = QuestControllerInput.Tracked(left, 0) &&
+                ((left.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton, out var x) && x) ||
+                 (OVRManager.OVRManagerinitialized && OVRInput.Get(OVRInput.Button.One, OVRInput.Controller.LTouch)));
             bool pausePressed = pause && !pauseHeld;
             pauseHeld = pause;
 
-            var leftClick = TriggerPressed(left, ref leftTriggerHeld);
-            var rightClick = TriggerPressed(right, ref rightTriggerHeld);
+            var leftClick = TriggerPressed(left, 0, ref leftTriggerHeld);
+            var rightClick = TriggerPressed(right, 1, ref rightTriggerHeld);
             if (pausePressed && (game.IsPlaying || game.State == LabyrinthGame.RunState.Paused))
             {
                 game.TogglePause();
@@ -115,9 +141,9 @@ namespace Labyrinth
             else if (rightClick) Activate(rightTarget);
         }
 
-        static bool TriggerPressed(UnityEngine.XR.InputDevice controller, ref bool held)
+        static bool TriggerPressed(UnityEngine.XR.InputDevice controller, int hand, ref bool held)
         {
-            bool pressed = controller.TryGetFeatureValue(UnityEngine.XR.CommonUsages.triggerButton, out var value) && value;
+            bool pressed = QuestControllerInput.Trigger(controller, hand);
             bool clicked = pressed && !held;
             held = pressed;
             return clicked;
