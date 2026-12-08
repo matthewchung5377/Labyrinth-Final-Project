@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
@@ -28,7 +29,7 @@ namespace Labyrinth
         readonly Action[] aimed = new Action[2];
         Text eyebrow, title, summary, instructions, primaryLabel, prompt, lives, time;
         Material worldUI;
-        Font font;
+        Font font, inscriptionFont;
         AudioSource audioSource;
         AudioClip damageSound, winSound, loseSound;
         LabyrinthGame.RunState? shownState;
@@ -42,6 +43,7 @@ namespace Labyrinth
             vr = headsetMode;
             distance = menuDistance;
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            inscriptionFont = Resources.Load<Font>("LabyrinthFonts/Cinzel-Bold");
             var canvasObject = new GameObject("Labyrinth UI", typeof(RectTransform), typeof(Canvas));
             canvasObject.transform.SetParent(transform, false);
             canvas = canvasObject.GetComponent<Canvas>();
@@ -72,7 +74,7 @@ namespace Labyrinth
             audioSource.playOnAwake = false;
             audioSource.spatialBlend = 0;
             audioSource.volume = 0.35f;
-            damageSound = Cue("Damage", 265f, 165f);
+            damageSound = Resources.Load<AudioClip>("LabyrinthAudio/Damage");
             winSound = Cue("Escape", 392f, 494f, 659f);
             loseSound = Cue("Out of lives", 294f, 220f, 147f);
             game.onDamage.AddListener(OnDamage);
@@ -86,8 +88,8 @@ namespace Labyrinth
         {
             menu = Block(root, "Run menu", Center, Vector2.zero, new Vector2(710, 394), Panel).rectTransform;
             accent = Block(menu, "Accent", Center, new Vector2(0, 194), new Vector2(710, 6), Gold);
-            eyebrow = Label(menu, "Status", "", 22, Gold, 154, 0, 40, 624);
-            title = Label(menu, "Title", "", 61, Ink, 99, 0, 88, 624, FontStyle.Bold);
+            eyebrow = Label(menu, "Status", "", 22, Gold, 154, 0, 40, 624, typeface: inscriptionFont);
+            title = Label(menu, "Title", "", 61, Ink, 99, 0, 88, 624, FontStyle.Bold, inscriptionFont);
             summary = Label(menu, "Summary", "", 27, Ink, 39, 0, 44, 624);
             Block(menu, "Instructions background", Center, new Vector2(0, -47), new Vector2(624, 100), Inset);
             instructions = Label(menu, "Instructions", "", 23, Ink, -47, 0, 88, 592);
@@ -110,7 +112,7 @@ namespace Labyrinth
             hudBackground = Block(root, "Run HUD", anchor, offset, new Vector2(416, 56), Panel);
             hud = hudBackground.rectTransform;
             if (vr) hud.localScale = Vector3.one * 1.5f;
-            lives = Label(hud, "Lives", "", 28, Gold, 0, -124, 52, 148, FontStyle.Bold);
+            lives = Label(hud, "Lives", "", 28, Gold, 0, -124, 52, 148, FontStyle.Bold, inscriptionFont);
             Block(hud, "Divider", Center, new Vector2(-44, 0), new Vector2(2, 26), Muted);
             time = Label(hud, "Elapsed time", "", 27, Ink, 0, 22, 52, 120);
             Label(hud, "Pause shortcut", vr ? "X  Pause" : "Esc  Pause", 21, Muted, 0, 142, 52, 125);
@@ -262,11 +264,17 @@ namespace Labyrinth
         void OnDamage()
         {
             damagedAt = Time.unscaledTime;
-            if (game.Lives > 0) audioSource.PlayOneShot(damageSound);
+            if (damageSound) audioSource.PlayOneShot(damageSound);
         }
 
         void OnWin() { audioSource.PlayOneShot(winSound); }
-        void OnLose() { audioSource.PlayOneShot(loseSound); }
+        void OnLose() { StartCoroutine(PlayLossCue()); }
+
+        IEnumerator PlayLossCue()
+        {
+            if (damageSound) yield return new WaitForSecondsRealtime(damageSound.length);
+            if (game.State == LabyrinthGame.RunState.Lost) audioSource.PlayOneShot(loseSound);
+        }
 
         static AudioClip Cue(string name, params float[] notes)
         {
@@ -299,14 +307,14 @@ namespace Labyrinth
         }
 
         Text Label(RectTransform parent, string name, string value, int size, Color color, float y, float x,
-            float height, float width, FontStyle style = FontStyle.Normal)
+            float height, float width, FontStyle style = FontStyle.Normal, Font typeface = null)
         {
             var label = new GameObject(name, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             Position(label.rectTransform, parent, Center, new Vector2(x, y), new Vector2(width, height));
             label.alignment = TextAnchor.MiddleCenter;
-            label.font = font;
+            label.font = typeface ? typeface : font;
             label.fontSize = size;
-            label.fontStyle = style;
+            label.fontStyle = typeface ? FontStyle.Normal : style;
             label.color = color;
             label.text = value;
             label.raycastTarget = false;
@@ -331,7 +339,6 @@ namespace Labyrinth
                 game.onLose.RemoveListener(OnLose);
             }
             if (worldUI) Destroy(worldUI);
-            if (damageSound) Destroy(damageSound);
             if (winSound) Destroy(winSound);
             if (loseSound) Destroy(loseSound);
         }

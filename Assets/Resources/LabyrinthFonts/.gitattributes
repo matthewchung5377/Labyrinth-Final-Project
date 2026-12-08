@@ -1,0 +1,2 @@
+# Keep this small, bundled font available in a direct repository download.
+*.ttf -filter -diff -merge -text

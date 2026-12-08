@@ -36,7 +36,8 @@ namespace Labyrinth
         void Update()
         {
             if (!hum) return;
-            float target = game && game.IsPlaying && pause <= 0 ? humVolume : 0;
+            float target = 0f;
+            if (game && game.IsPlaying) target = humVolume * (pause > 0 ? 0.25f : 1f);
             hum.volume = Mathf.MoveTowards(hum.volume, target, 4f * Time.unscaledDeltaTime);
         }
 
