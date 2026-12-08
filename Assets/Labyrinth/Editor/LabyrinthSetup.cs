@@ -22,6 +22,22 @@ namespace Labyrinth.Editor
             BuildCourse(true);
         }
 
+        [MenuItem("Labyrinth/Remove Laser Text and Dead-End Torches")]
+        public static void CleanMazeScene()
+        {
+            if (EditorApplication.isPlaying) return;
+            var scene = SceneManager.GetActiveScene();
+            if (!scene.IsValid() || !Object.FindAnyObjectByType<LabyrinthGame>()) return;
+            foreach (var name in new[] { "LaserInstructions", "Torch_F8", "Torch_H4" })
+            {
+                var item = GameObject.Find(name);
+                if (item) Object.DestroyImmediate(item);
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("Removed laser text and dead-end torches from " + scene.path);
+        }
+
         static void BuildCourse(bool maze)
         {
             if (EditorApplication.isPlaying) return;

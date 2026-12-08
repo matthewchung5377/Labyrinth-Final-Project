@@ -39,7 +39,7 @@ namespace Labyrinth.Editor
             torchRoot.SetParent(environment);
             var bracket = Material("Torch Bracket", new Color(0.16f, 0.11f, 0.07f));
             var flame = Material("Torch Flame", new Color(1f, 0.42f, 0.06f), true);
-            foreach (var (row, col) in new[] { (6, 1), (5, 1), (5, 3), (3, 3), (1, 1), (1, 7), (2, 7), (3, 7), (3, 5), (5, 5), (7, 5), (5, 7), (7, 7) })
+            foreach (var (row, col) in new[] { (6, 1), (5, 1), (5, 3), (3, 3), (1, 1), (1, 7), (2, 7), (3, 7), (3, 5), (5, 5), (7, 5), (7, 7) })
             {
                 Vector3 center = Cell(row, col);
                 // Only mount on an actual east or west wall. The bracket touches its face.
@@ -92,8 +92,6 @@ namespace Labyrinth.Editor
                 "LABYRINTH\nFind the green exit\nDuck under orange beams\nAvoid the red lasers");
             instructions.characterSize = 0.008f;
             instructions.transform.rotation = Quaternion.Euler(0, 90, 0);
-            var laserLabel = Label("LaserInstructions", Cell(3, 6, 2.8f), "LASERS\nWatch your hands and torso");
-            laserLabel.transform.rotation = Quaternion.Euler(0, -90, 0);
 
             var body = game.gameObject.AddComponent<BodyHitboxes>();
             body.game = game; body.head = game.head; body.floorOrigin = game.playerRoot;
