@@ -23,7 +23,12 @@ namespace Labyrinth
         public bool IsPlaying => State == RunState.Playing;
         float nextDamage;
 
-        void Start() { Lives = startingLives; SetMovement(false); }
+        void Awake()
+        {
+            Lives = Mathf.Max(1, startingLives);
+            SetMovement(false);
+        }
+
         void Update() { if (IsPlaying) Elapsed += Time.deltaTime; }
 
         // Hook these public methods to controller UI buttons when adding the XR rig.
@@ -35,26 +40,38 @@ namespace Labyrinth
             if (preview) preview.PrepareForRun();
             var controller = playerRoot.GetComponent<CharacterController>();
             if (controller) controller.enabled = false;
-            playerRoot.RotateAround(head.position, Vector3.up, Mathf.DeltaAngle(head.eulerAngles.y, spawn.eulerAngles.y));
+            var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+            if (forward.sqrMagnitude < 0.001f) forward = playerRoot.forward;
+            var turn = Vector3.SignedAngle(forward, spawn.forward, Vector3.up);
+            playerRoot.RotateAround(head.position, Vector3.up, turn);
             Vector3 offset = spawn.position - head.position;
             offset.y = spawn.position.y - playerRoot.position.y;
             playerRoot.position += offset;
             if (controller) controller.enabled = true;
-            Lives = startingLives;
+            Lives = Mathf.Max(1, startingLives);
             Elapsed = 0;
             nextDamage = 0;
-            foreach (var beam in movingBeams) if (beam) beam.ResetForRun(head.position.y);
+            float headHeight = head.position.y - spawn.position.y;
+            foreach (var beam in movingBeams)
+                if (beam) beam.ResetForRun(headHeight >= 0.9f ? head.position.y : null);
+            Physics.SyncTransforms();
             State = RunState.Playing;
             SetMovement(true);
         }
 
         public void TakeDamage()
         {
-            if (!IsPlaying || Time.time < nextDamage) return;
-            nextDamage = Time.time + damageCooldown;
-            Lives--;
+            if (!IsPlaying || Elapsed < nextDamage) return;
+            nextDamage = Elapsed + damageCooldown;
+            Lives = Mathf.Max(0, Lives - 1);
+            bool lost = Lives == 0;
+            if (lost)
+            {
+                State = RunState.Lost;
+                SetMovement(false);
+            }
             onDamage.Invoke();
-            if (Lives <= 0) { State = RunState.Lost; SetMovement(false); onLose.Invoke(); }
+            if (lost && State == RunState.Lost) onLose.Invoke();
         }
 
         public void TogglePause()

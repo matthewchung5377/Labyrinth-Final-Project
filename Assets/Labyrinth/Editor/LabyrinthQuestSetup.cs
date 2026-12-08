@@ -64,6 +64,7 @@ namespace Labyrinth.Editor
             if (!body) body = game.gameObject.AddComponent<BodyHitboxes>();
             body.game = game; body.head = head; body.floorOrigin = rig.transform;
             body.leftHand = left; body.rightHand = right;
+            body.requireTrackedControllers = true;
             var menu = game.GetComponent<QuestMazeMenu>();
             if (!menu) menu = game.gameObject.AddComponent<QuestMazeMenu>();
             menu.game = game; menu.head = head;

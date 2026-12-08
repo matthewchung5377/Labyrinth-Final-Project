@@ -13,6 +13,8 @@ namespace Labyrinth
         public bool calibrateHeight = true;
         public float belowStandingHead = 0.15f;
         Rigidbody body;
+        AudioSource hum;
+        float humVolume;
         Vector3 a, b;
         bool towardsB = true;
         float pause;
@@ -22,14 +24,30 @@ namespace Labyrinth
             body = GetComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;
+            hum = GetComponent<AudioSource>();
+            if (hum && hum.clip)
+            {
+                humVolume = hum.volume;
+                hum.volume = 0;
+                hum.Play();
+            }
         }
 
-        public void ResetForRun(float standingHeadY)
+        void Update()
+        {
+            if (!hum) return;
+            float target = game && game.IsPlaying && pause <= 0 ? humVolume : 0;
+            hum.volume = Mathf.MoveTowards(hum.volume, target, 4f * Time.unscaledDeltaTime);
+        }
+
+        public void ResetForRun(float? standingHeadY)
         {
             if (!pointA || !pointB) { Debug.LogError("MovingBeam needs two stationary endpoint objects.", this); return; }
             a = pointA.position; b = pointB.position;
-            if (calibrateHeight) a.y = b.y = standingHeadY - belowStandingHead;
+            if (calibrateHeight && standingHeadY.HasValue)
+                a.y = b.y = standingHeadY.Value - belowStandingHead;
             body.position = a;
+            transform.position = a;
             towardsB = true;
             pause = endpointPause;
         }
