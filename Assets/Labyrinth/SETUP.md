@@ -1,15 +1,27 @@
-# Labyrinth Quest setup
+# Labyrinth on Meta Quest 3S
 
-Open `Assets/Labyrinth/Scenes/LabyrinthMaze 5.unity`. Use **Labyrinth > Connect Quest Rig and VR Menu** once after scripts compile. This installs the Meta `OVRCameraRig` already provided by the project packages, assigns the tracked head and hands to the hitboxes, adds wall-colliding controller locomotion, removes the desktop preview, adds the VR menu component, and puts the maze first in Build Settings. The command saves the scene and can be run again to repair references.
+## Install the APK
 
-The scene starts paused at the spawn. Point either controller at the in-world **Start / Resume** button and press its index trigger. The left thumbstick moves at 1.5 m/s; the right thumbstick snap turns 30 degrees. X on the left controller pauses or resumes. In the menu, Start/Resume and Restart use the trigger. The lives and timer appear in the menu and as a small HUD during play. Losing all three lives or reaching the exit brings the menu back. The headset remains tracked when movement is disabled.
+1. Pair the Quest 3S with the **Meta Horizon** phone app. In the app, select the headset, open **Headset Settings → Developer Mode**, and turn it on.
+2. Connect the headset to your computer with a data-capable USB-C cable. Put on the headset and accept the **Allow USB debugging** prompt.
+3. With Android SDK Platform-Tools available, run `adb devices` to confirm the headset is listed as `device`. Run `adb install "Labyrinth-Quest.apk"` from the folder containing the APK.
+4. In the headset, open **Library → Unknown Sources → Labyrinth Final Project**.
 
-For desktop Play mode without an active headset, click the Game view and press **Enter** to start (or click the Start button). Use **WASD** to move, **Q/E** to snap turn, hold the **right mouse button** and move the mouse to look, and hold **Ctrl** to duck. **Esc** pauses/resumes. **R** restarts from a menu; Enter restarts after winning or losing. The same world-space buttons can be clicked with the left mouse button.
+[Meta's developer mode and APK installation guide](https://developers.meta.com/vr/documentation/android-apps/enable-developer-mode/)
 
-The maze is enclosed. Low ambient illumination and wall-mounted point-light sconces provide the corridor lighting. Starting instructions are attached to the H3 wall facing the H2 spawn. Hand and torso hitboxes are driven from Meta rig anchors; the orange moving beam reacts to the head, and red lasers react to head, hands and torso.
+## Build and run from Unity
 
-For a headset build, confirm Android Build Support in Unity Hub and check **Project Settings > XR Plug-in Management > Android > OpenXR** and Meta Quest support. Check **Project Validation** and resolve issues before Build and Run. The Meta XR SDK, OpenXR, XR Interaction Toolkit and Input System packages are already in this project's manifest. The controller-based buttons do not require the Meta hands tutorial. To add hand-poke or hand-ray UI later, follow Meta's Interaction Setup tutorial and use its Comprehensive Interaction Rig or canvas Quick Actions, replacing the simple controller menu interaction. Do not leave a second camera rig active.
+1. Install **Unity 6000.5.9f1** with **Android Build Support**, its **SDK & NDK Tools**, and **OpenJDK** through Unity Hub.
+2. Open the repository as a Unity project. Open `Assets/Labyrinth/Scenes/LabyrinthMaze 5.unity`. This scene already has the Meta camera rig, controller movement, tracked hitboxes, and world-space menu.
+3. In **File → Build Profiles**, activate the checked-in **Meta Quest** profile. Confirm **LabyrinthMaze 5** is enabled in the inherited scene list. In **Project Settings → XR Plug-in Management**, check that Android uses **OpenXR** with **Meta XR Feature** and **Meta Quest Touch Plus Controller Profile** enabled.
+4. In **Build Profiles**, choose your Quest 3S under **Run Device**, then select **Build and Run**. Unity builds the APK, installs it, and launches it on the headset.
 
-Test on the Quest: start and restart from a standing position; check a head, hand and torso laser hit; duck under a beam; move and snap turn through corners; pause while near a wall; lose all lives and reach the exit. Physical room-scale motion can still take the tracked head through a wall; a wall-fade system is a later improvement.
+[Meta's Unity deployment guide](https://developers.meta.com/vr/documentation/unity/unity-deploy-and-test/)
 
-The **Labyrinth > Create Maze Layout** command generates a new numbered maze scene with the desktop preview for iteration. Run **Connect Quest Rig and VR Menu** in the scene you intend to build; the connection is not automatically copied to a newly generated scene.
+## Play with Touch Plus controllers
+
+Stand upright in a clear play area and aim either controller at **Enter the maze**. Squeeze its index trigger to start. Use the **left thumbstick** to move and flick the **right thumbstick** left or right to turn 30°. Turn your head to look and crouch under the moving amber beam. Avoid the red lasers and reach the green exit before losing all three lives.
+
+Press **X on the left controller** to pause or resume. Select **Restart** from the pause menu to return to the spawn. Stand upright again before confirming a new run so the beam can calibrate to your height. Use the left thumbstick to go around corners. Physical movement can carry the headset through virtual walls.
+
+For a headset check, try both controller triggers in the start menu, check the HUD while walking and snap-turning, crouch under the amber beam, and confirm red-laser damage, pause, restart, and the exit results screen.

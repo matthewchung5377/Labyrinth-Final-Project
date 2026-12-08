@@ -1,8 +1,10 @@
 using UnityEngine;
+using UnityEngine.XR;
 
 namespace Labyrinth
 {
     // Assign tracked controller/hand transforms after importing the XR rig.
+    [DefaultExecutionOrder(1100)]
     public class BodyHitboxes : MonoBehaviour
     {
         public LabyrinthGame game;
@@ -10,6 +12,7 @@ namespace Labyrinth
         public Transform floorOrigin;
         public Transform leftHand;
         public Transform rightHand;
+        public bool requireTrackedControllers;
         [Min(0.03f)] public float handRadius = 0.09f;
         [Min(0.05f)] public float torsoRadius = 0.18f;
         SphereCollider left, right;
@@ -37,7 +40,8 @@ namespace Labyrinth
         void LateUpdate() { if (torso) UpdateHitboxes(); }
         void UpdateHitboxes()
         {
-            UpdateHand(left, leftHand); UpdateHand(right, rightHand);
+            UpdateHand(left, leftHand, XRNode.LeftHand);
+            UpdateHand(right, rightHand, XRNode.RightHand);
             torso.enabled = head && floorOrigin;
             if (!torso.enabled) return;
             // Chest follows crouching/leaning. This is an estimate, not full body tracking.
@@ -47,11 +51,20 @@ namespace Labyrinth
             torso.height = Mathf.Max(torsoRadius * 2, top - bottom);
             torso.transform.SetPositionAndRotation(new Vector3(head.position.x, top - torso.height * 0.5f, head.position.z), Quaternion.identity);
         }
-        void UpdateHand(SphereCollider collider, Transform tracked)
+        void UpdateHand(SphereCollider collider, Transform tracked, XRNode node)
         {
-            collider.enabled = tracked && tracked.gameObject.activeInHierarchy;
-            collider.radius = handRadius;
-            if (collider.enabled) collider.transform.SetPositionAndRotation(tracked.position, tracked.rotation);
+            bool available = tracked && tracked.gameObject.activeInHierarchy;
+            if (available && requireTrackedControllers)
+            {
+                var device = InputDevices.GetDeviceAtXRNode(node);
+                available = device.TryGetFeatureValue(CommonUsages.isTracked, out bool isTracked) && isTracked;
+            }
+            if (available)
+            {
+                collider.radius = handRadius;
+                collider.transform.SetPositionAndRotation(tracked.position, tracked.rotation);
+            }
+            collider.enabled = available;
         }
         void OnDisable()
         {

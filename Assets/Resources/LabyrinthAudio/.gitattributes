@@ -1,0 +1,2 @@
+# Keep small audio cues in direct repository downloads.
+*.wav -filter -diff -merge -text
