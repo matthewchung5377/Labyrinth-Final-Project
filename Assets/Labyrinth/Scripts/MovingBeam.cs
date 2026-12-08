@@ -29,16 +29,18 @@ namespace Labyrinth
             {
                 humVolume = hum.volume;
                 hum.volume = 0;
-                hum.Play();
             }
         }
 
         void Update()
         {
-            if (!hum) return;
-            float target = 0f;
-            if (game && game.IsPlaying) target = humVolume * (pause > 0 ? 0.25f : 1f);
+            if (!hum || !hum.clip) return;
+            bool isRunning = game && game.IsPlaying;
+            if (isRunning && !hum.isPlaying) hum.Play();
+
+            float target = isRunning ? humVolume * (pause > 0 ? 0.25f : 1f) : 0f;
             hum.volume = Mathf.MoveTowards(hum.volume, target, 4f * Time.unscaledDeltaTime);
+            if (!isRunning && hum.isPlaying && hum.volume == 0f) hum.Stop();
         }
 
         public void ResetForRun(float? standingHeadY)

@@ -9,13 +9,13 @@ namespace Labyrinth
     {
         public LabyrinthGame game;
         public Transform head;
-        public Transform leftController;
-        public Transform rightController;
         [Min(0.5f)] public float distance = 0.95f;
+        [SerializeField, Range(-20f, 20f)] float menuAimPitchDown = 10f;
 
         LabyrinthDisplay display;
+        Transform trackingSpace;
         bool vr;
-        bool leftTriggerHeld, rightTriggerHeld, pauseHeld;
+        bool leftTriggerHeld, rightTriggerHeld, pauseHeld, selectHeld;
         bool placeMenu = true;
         float desktopPitch;
 
@@ -28,9 +28,10 @@ namespace Labyrinth
                 return;
             }
             vr = QuestMazeLocomotion.UsesHeadset;
+            var cameraRig = head.GetComponentInParent<OVRCameraRig>();
+            trackingSpace = cameraRig ? cameraRig.trackingSpace : game.playerRoot;
             if (!vr)
             {
-                var cameraRig = head.GetComponentInParent<OVRCameraRig>();
                 if (cameraRig) cameraRig.enabled = false;
                 SetDesktopPose(false);
             }
@@ -88,14 +89,12 @@ namespace Labyrinth
 
         void UpdateQuest()
         {
-            var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
-            var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-            bool pause = left.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton, out var x) && x;
-            bool pausePressed = pause && !pauseHeld;
-            pauseHeld = pause;
-
-            var leftClick = TriggerPressed(left, ref leftTriggerHeld);
-            var rightClick = TriggerPressed(right, ref rightTriggerHeld);
+            var left = new QuestController(XRNode.LeftHand);
+            var right = new QuestController(XRNode.RightHand);
+            bool pausePressed = Pressed(left.PrimaryHeld, ref pauseHeld);
+            bool selectPressed = Pressed(right.PrimaryHeld, ref selectHeld);
+            bool leftClick = Pressed(left.TriggerHeld, ref leftTriggerHeld);
+            bool rightClick = Pressed(right.TriggerHeld, ref rightTriggerHeld);
             if (pausePressed && (game.IsPlaying || game.State == LabyrinthGame.RunState.Paused))
             {
                 game.TogglePause();
@@ -109,15 +108,15 @@ namespace Labyrinth
             }
             display.PlaceMenu(placeMenu || pausePressed);
             placeMenu = false;
-            var leftTarget = display.PointController(leftController, left, 0);
-            var rightTarget = display.PointController(rightController, right, 1);
-            if (leftClick && leftTarget != LabyrinthDisplay.Action.None) Activate(leftTarget);
+            var leftTarget = display.PointController(left.AimRay(trackingSpace, menuAimPitchDown), 0);
+            var rightTarget = display.PointController(right.AimRay(trackingSpace, menuAimPitchDown), 1);
+            if (selectPressed) Activate(LabyrinthDisplay.Action.Primary);
+            else if (leftClick && leftTarget != LabyrinthDisplay.Action.None) Activate(leftTarget);
             else if (rightClick) Activate(rightTarget);
         }
 
-        static bool TriggerPressed(UnityEngine.XR.InputDevice controller, ref bool held)
+        static bool Pressed(bool pressed, ref bool held)
         {
-            bool pressed = controller.TryGetFeatureValue(UnityEngine.XR.CommonUsages.triggerButton, out var value) && value;
             bool clicked = pressed && !held;
             held = pressed;
             return clicked;
@@ -137,7 +136,10 @@ namespace Labyrinth
             if (vr)
             {
                 var headset = InputDevices.GetDeviceAtXRNode(XRNode.Head);
-                if (!headset.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked, out bool tracked) || !tracked)
+                bool unityTracked = headset.TryGetFeatureValue(UnityEngine.XR.CommonUsages.isTracked, out bool tracked) && tracked;
+                bool metaTracked = OVRManager.OVRManagerinitialized &&
+                    OVRPlugin.GetNodePositionTracked(OVRPlugin.Node.Head) && OVRPlugin.GetNodeOrientationTracked(OVRPlugin.Node.Head);
+                if (!unityTracked && !metaTracked)
                 {
                     display.ShowTrackingPrompt();
                     return;
@@ -149,6 +151,7 @@ namespace Labyrinth
                 SetDesktopPose(false);
             }
             game.StartGame();
+            if (game.IsPlaying) display.PlayStartCue();
         }
 
         void SetDesktopPose(bool ducking)

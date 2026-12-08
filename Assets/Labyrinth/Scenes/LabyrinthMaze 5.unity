@@ -2263,16 +2263,16 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 7d2b71d8b9744d96a79a953c1c8850bf, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.16
+  m_Volume: 0.26
   m_Pitch: 1
   Loop: 1
   Mute: 0
-  Spatialize: 1
+  Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 0
-  MinDistance: 0.5
-  MaxDistance: 3.5
+  MinDistance: 1.2
+  MaxDistance: 6
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0
@@ -2956,16 +2956,16 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 7d2b71d8b9744d96a79a953c1c8850bf, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.16
+  m_Volume: 0.26
   m_Pitch: 1.04
   Loop: 1
   Mute: 0
-  Spatialize: 1
+  Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 0
-  MinDistance: 0.5
-  MaxDistance: 3.5
+  MinDistance: 1.2
+  MaxDistance: 6
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0
@@ -5349,16 +5349,16 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 7d2b71d8b9744d96a79a953c1c8850bf, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.16
+  m_Volume: 0.26
   m_Pitch: 0.97
   Loop: 1
   Mute: 0
-  Spatialize: 1
+  Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 0
-  MinDistance: 0.5
-  MaxDistance: 3.5
+  MinDistance: 1.2
+  MaxDistance: 6
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0
@@ -6313,9 +6313,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Labyrinth.QuestMazeMenu
   game: {fileID: 885842886}
   head: {fileID: 51979470}
-  leftController: {fileID: 51979475}
-  rightController: {fileID: 51979473}
   distance: 0.95
+  menuAimPitchDown: 10
 --- !u!1 &939207207
 GameObject:
   m_ObjectHideFlags: 0
@@ -11423,16 +11422,16 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: b719e09eedb4a468dabe6dd6d9d75f6c, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.32
+  m_Volume: 0.38
   m_Pitch: 1
   Loop: 1
   Mute: 0
-  Spatialize: 1
+  Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 0
-  MinDistance: 0.5
-  MaxDistance: 5
+  MinDistance: 1.2
+  MaxDistance: 7
   Pan2D: 0
   rolloffMode: 1
   BypassEffects: 0

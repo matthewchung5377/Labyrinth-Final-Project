@@ -32,9 +32,7 @@ namespace Labyrinth.Editor
             var head = Find(rig.transform, "CenterEyeAnchor");
             var left = Find(rig.transform, "LeftHandAnchor");
             var right = Find(rig.transform, "RightHandAnchor");
-            var leftController = Find(rig.transform, "LeftControllerAnchor");
-            var rightController = Find(rig.transform, "RightControllerAnchor");
-            if (!head || !leftController || !rightController)
+            if (!head || !left || !right)
             {
                 Debug.LogError("Meta rig anchors are missing; no GameManager references were changed.");
                 return;
@@ -68,7 +66,6 @@ namespace Labyrinth.Editor
             var menu = game.GetComponent<QuestMazeMenu>();
             if (!menu) menu = game.gameObject.AddComponent<QuestMazeMenu>();
             menu.game = game; menu.head = head;
-            menu.leftController = leftController; menu.rightController = rightController;
 
             // Remove the preview camera and its fake hands to leave one tracked camera.
             var preview = GameObject.Find("DesktopPreviewPlayer - disable when adding XR rig");

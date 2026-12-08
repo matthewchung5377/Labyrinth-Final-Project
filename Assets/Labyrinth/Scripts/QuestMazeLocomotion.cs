@@ -45,11 +45,11 @@ namespace Labyrinth
 
         Vector2 ReadThumbsticks()
         {
-            var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
-            var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-            left.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis, out var move);
-            right.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis, out var turn);
-            if (Mathf.Abs(turn.x) <= turnReleaseThreshold) turnReady = right.isValid;
+            var left = new QuestController(XRNode.LeftHand);
+            var right = new QuestController(XRNode.RightHand);
+            left.TryGetThumbstick(out var move);
+            bool canTurn = right.TryGetThumbstick(out var turn);
+            if (Mathf.Abs(turn.x) <= turnReleaseThreshold) turnReady = canTurn;
             else if (turnReady && Mathf.Abs(turn.x) >= 0.7f)
             {
                 Turn(Mathf.Sign(turn.x) * snapDegrees);

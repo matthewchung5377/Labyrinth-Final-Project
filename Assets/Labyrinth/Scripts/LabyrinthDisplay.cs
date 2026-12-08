@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.XR;
 
 namespace Labyrinth
 {
@@ -31,7 +30,7 @@ namespace Labyrinth
         Material worldUI;
         Font font, inscriptionFont;
         AudioSource audioSource;
-        AudioClip damageSound, winSound, loseSound;
+        AudioClip startSound, damageSound, winSound, loseSound;
         LabyrinthGame.RunState? shownState;
         float damagedAt = float.NegativeInfinity;
         float trackingPromptUntil;
@@ -73,7 +72,8 @@ namespace Labyrinth
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             audioSource.spatialBlend = 0;
-            audioSource.volume = 0.35f;
+            audioSource.volume = 0.6f;
+            startSound = Cue("Enter maze", 330f, 440f);
             damageSound = Resources.Load<AudioClip>("LabyrinthAudio/Damage");
             winSound = Cue("Escape", 392f, 494f, 659f);
             loseSound = Cue("Out of lives", 294f, 220f, 147f);
@@ -140,15 +140,14 @@ namespace Labyrinth
             return aimed[0];
         }
 
-        public Action PointController(Transform controller, InputDevice device, int hand)
+        public Action PointController(Ray? pointer, int hand)
         {
             var dot = aimDots[hand];
             dot.gameObject.SetActive(false);
             aimed[hand] = Action.None;
-            if (!controller || !controller.gameObject.activeInHierarchy ||
-                !device.TryGetFeatureValue(CommonUsages.isTracked, out bool tracked) || !tracked) return Action.None;
+            if (!pointer.HasValue) return Action.None;
 
-            var ray = new Ray(controller.position, controller.forward);
+            var ray = pointer.Value;
             var plane = new Plane(-menu.forward, menu.position);
             if (!plane.Raycast(ray, out float reach) || reach > 3f) return Action.None;
             var point = ray.GetPoint(reach);
@@ -165,6 +164,8 @@ namespace Labyrinth
         }
 
         public void ShowTrackingPrompt() { trackingPromptUntil = Time.unscaledTime + 3f; }
+
+        public void PlayStartCue() { audioSource.PlayOneShot(startSound); }
 
         public void Refresh()
         {
@@ -193,7 +194,7 @@ namespace Labyrinth
             {
                 if (vr)
                     prompt.text = Time.unscaledTime < trackingPromptUntil
-                        ? "Wait for headset tracking to resume" : "Aim and press either trigger";
+                        ? "Wait for headset tracking to resume" : "Aim and press a trigger, or press A to select";
                 primary.color = IsAimed(Action.Primary) ? Ink : accent.color;
                 restart.color = IsAimed(Action.Restart) ? new Color32(65, 73, 73, 255) : Inset;
             }

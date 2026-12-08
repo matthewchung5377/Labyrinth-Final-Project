@@ -17,9 +17,12 @@ namespace Labyrinth
         [Min(0.05f)] public float torsoRadius = 0.18f;
         SphereCollider left, right;
         CapsuleCollider torso;
+        Transform trackingSpace;
 
         void Start()
         {
+            var rig = head ? head.GetComponentInParent<OVRCameraRig>() : null;
+            trackingSpace = rig ? rig.trackingSpace : floorOrigin;
             left = Create("LeftHandHitbox", PlayerHitbox.BodyPart.Hand).AddComponent<SphereCollider>();
             right = Create("RightHandHitbox", PlayerHitbox.BodyPart.Hand).AddComponent<SphereCollider>();
             torso = Create("TorsoHitbox", PlayerHitbox.BodyPart.Torso).AddComponent<CapsuleCollider>();
@@ -53,16 +56,19 @@ namespace Labyrinth
         }
         void UpdateHand(SphereCollider collider, Transform tracked, XRNode node)
         {
-            bool available = tracked && tracked.gameObject.activeInHierarchy;
-            if (available && requireTrackedControllers)
+            bool available;
+            Pose pose;
+            if (requireTrackedControllers)
+                available = new QuestController(node).TryGetGripPose(trackingSpace, out pose);
+            else
             {
-                var device = InputDevices.GetDeviceAtXRNode(node);
-                available = device.TryGetFeatureValue(CommonUsages.isTracked, out bool isTracked) && isTracked;
+                available = tracked && tracked.gameObject.activeInHierarchy;
+                pose = available ? new Pose(tracked.position, tracked.rotation) : default;
             }
             if (available)
             {
                 collider.radius = handRadius;
-                collider.transform.SetPositionAndRotation(tracked.position, tracked.rotation);
+                collider.transform.SetPositionAndRotation(pose.position, pose.rotation);
             }
             collider.enabled = available;
         }

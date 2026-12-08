@@ -8,7 +8,7 @@ Install the APK on the headset, or build it from this repository in **Unity 6000
 
 | Action | Touch Plus controls |
 | --- | --- |
-| Start or choose a menu action | Point either controller and squeeze its index trigger |
+| Start or choose a menu action | Point either controller and squeeze its index trigger, or press A for the main button |
 | Move | Left thumbstick |
 | Snap turn 30° | Flick the right thumbstick left or right |
 | Look | Turn your head |

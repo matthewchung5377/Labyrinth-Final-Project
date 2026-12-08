@@ -20,8 +20,8 @@
 
 ## Play with Touch Plus controllers
 
-Stand upright in a clear play area and aim either controller at **Enter the maze**. Squeeze its index trigger to start. Use the **left thumbstick** to move and flick the **right thumbstick** left or right to turn 30°. Turn your head to look and crouch under the moving amber beam. Avoid the red lasers and reach the green exit before losing all three lives.
+Stand upright in a clear play area and aim either controller at **Enter the maze**. Squeeze its index trigger to start, or press **A on the right controller**. Use the **left thumbstick** to move and flick the **right thumbstick** left or right to turn 30°. Turn your head to look and crouch under the moving amber beam. Avoid the red lasers and reach the green exit before losing all three lives.
 
 Press **X on the left controller** to pause or resume. Select **Restart** from the pause menu to return to the spawn. Stand upright again before confirming a new run so the beam can calibrate to your height. Use the left thumbstick to go around corners. Physical movement can carry the headset through virtual walls.
 
-For a headset check, try both controller triggers in the start menu, check the HUD while walking and snap-turning, crouch under the amber beam, and confirm red-laser damage, pause, restart, and the exit results screen.
+For a headset check, try both controller triggers in the start menu. Listen for the start chime, a hum near the amber beam and red lasers, and the hit sound when you lose a life. Check the HUD while walking and snap-turning, then test crouching, pause, restart, and the exit results screen.
