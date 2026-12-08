@@ -31,6 +31,9 @@ namespace Labyrinth
         Font font, inscriptionFont;
         AudioSource audioSource;
         AudioClip startSound, damageSound, winSound, loseSound;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        readonly float[] audioOutputSamples = new float[256];
+#endif
         LabyrinthGame.RunState? shownState;
         float damagedAt = float.NegativeInfinity;
         float trackingPromptUntil;
@@ -165,7 +168,7 @@ namespace Labyrinth
 
         public void ShowTrackingPrompt() { trackingPromptUntil = Time.unscaledTime + 3f; }
 
-        public void PlayStartCue() { audioSource.PlayOneShot(startSound); }
+        public void PlayStartCue() { PlayCue(startSound); }
 
         public void Refresh()
         {
@@ -265,17 +268,54 @@ namespace Labyrinth
         void OnDamage()
         {
             damagedAt = Time.unscaledTime;
-            if (damageSound) audioSource.PlayOneShot(damageSound);
+            if (damageSound) PlayCue(damageSound);
         }
 
-        void OnWin() { audioSource.PlayOneShot(winSound); }
+        void OnWin() { PlayCue(winSound); }
         void OnLose() { StartCoroutine(PlayLossCue()); }
 
         IEnumerator PlayLossCue()
         {
             if (damageSound) yield return new WaitForSecondsRealtime(damageSound.length);
-            if (game.State == LabyrinthGame.RunState.Lost) audioSource.PlayOneShot(loseSound);
+            if (game.State == LabyrinthGame.RunState.Lost) PlayCue(loseSound);
         }
+
+        void PlayCue(AudioClip cue)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            bool outputWasRunning = AudioSettings.Mobile.audioOutputStarted;
+            bool muted = AudioSettings.Mobile.muteState;
+            if (!outputWasRunning && !muted)
+                AudioSettings.Mobile.StartAudioOutput();
+
+            var config = AudioSettings.GetConfiguration();
+            Debug.Log($"[LabyrinthAudio] v{Application.version}, cue={cue.name}, load={cue.loadState}, " +
+                $"outputBefore={outputWasRunning}, outputAfter={AudioSettings.Mobile.audioOutputStarted}, " +
+                $"muted={muted}, listenerPaused={AudioListener.pause}, listenerVolume={AudioListener.volume:F2}, " +
+                $"sampleRate={config.sampleRate}, speakers={config.speakerMode}");
+            if (cue == startSound || cue == damageSound)
+                StartCoroutine(MeasureAudioOutput(cue.name, AudioSettings.dspTime));
+#endif
+            audioSource.PlayOneShot(cue);
+        }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        IEnumerator MeasureAudioOutput(string cueName, double initialDspTime)
+        {
+            float peak = 0f;
+            float deadline = Time.realtimeSinceStartup + 0.45f;
+            do
+            {
+                yield return null;
+                AudioListener.GetOutputData(audioOutputSamples, 0);
+                foreach (float sample in audioOutputSamples)
+                    peak = Mathf.Max(peak, Mathf.Abs(sample));
+            } while (Time.realtimeSinceStartup < deadline);
+
+            Debug.Log($"[LabyrinthAudio] cue={cueName}, mixerPeak={peak:F4}, " +
+                $"dspAdvance={AudioSettings.dspTime - initialDspTime:F3}, output={AudioSettings.Mobile.audioOutputStarted}");
+        }
+#endif
 
         static AudioClip Cue(string name, params float[] notes)
         {
