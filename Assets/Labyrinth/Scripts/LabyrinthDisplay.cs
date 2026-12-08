@@ -51,7 +51,7 @@ namespace Labyrinth
             {
                 canvas.renderMode = RenderMode.WorldSpace;
                 canvas.worldCamera = head.GetComponent<Camera>();
-                root.sizeDelta = new Vector2(960f, 540f);
+                root.sizeDelta = new Vector2(960f, 1080f);
                 var shader = Resources.Load<Shader>("LabyrinthWorldUI");
                 if (shader) worldUI = new Material(shader);
             }
@@ -106,9 +106,10 @@ namespace Labyrinth
         void BuildHud(RectTransform root)
         {
             var anchor = vr ? Center : new Vector2(0.5f, 1f);
-            var offset = new Vector2(0, vr ? -181 : -38);
+            var offset = new Vector2(0, vr ? -470f : -38f);
             hudBackground = Block(root, "Run HUD", anchor, offset, new Vector2(416, 56), Panel);
             hud = hudBackground.rectTransform;
+            if (vr) hud.localScale = Vector3.one * 1.5f;
             lives = Label(hud, "Lives", "", 28, Gold, 0, -124, 52, 148, FontStyle.Bold);
             Block(hud, "Divider", Center, new Vector2(-44, 0), new Vector2(2, 26), Muted);
             time = Label(hud, "Elapsed time", "", 27, Ink, 0, 22, 52, 120);
